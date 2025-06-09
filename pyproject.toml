@@ -8,6 +8,7 @@ dependencies = [
     "earthengine-api>=1.5.18",
     "geemap>=0.35.3",
     "geopandas>=1.1.0",
+    "importlib>=1.0.4",
     "ipykernel>=6.29.5",
     "jupyterlab>=4.4.3",
 ]
