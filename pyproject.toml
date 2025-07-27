@@ -11,4 +11,5 @@ dependencies = [
     "importlib>=1.0.4",
     "ipykernel>=6.29.5",
     "jupyterlab>=4.4.3",
+    "pandas>=2.3.0",
 ]
