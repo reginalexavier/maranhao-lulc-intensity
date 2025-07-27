@@ -1,31 +1,7 @@
-# funções utilitárias para o Google Earth Engine
 import ee
+import pandas as pd
 
-
-def reclassify_image(image, from_list, to_list, default_value=0):
-    """
-    Reclassifica todas as bandas de uma imagem com base em listas de valores antigos e novos.
-
-    Args:
-        image (ee.Image): Imagem de entrada com múltiplas bandas.
-        from_list (list): Lista de classes originais.
-        to_list (list): Lista de classes reclassificadas correspondentes.
-        default_value (int, optional): Valor padrão para pixels sem correspondência. Padrão é 0.
-
-    Returns:
-        ee.Image: Imagem com todas as bandas reclassificadas.
-    """
-    band_names = image.bandNames()
-
-    def reclassify_band(band_name):
-        band = image.select(band_name)
-        return band.remap(from_list, to_list, default_value).rename(band_name)
-
-    reclassified_bands = band_names.map(
-        lambda band_name: reclassify_band(ee.String(band_name))
-    )
-
-    return ee.ImageCollection(reclassified_bands).toBands().rename(band_names)
+# funções utilitárias para o Google Earth Engine
 
 
 def vectorize_and_buffer(
@@ -70,6 +46,34 @@ def vectorize_and_buffer(
         return vectors_buffer.union(maxError=1)
     else:
         return vectors_buffer
+
+
+
+def reclassify_image(image, from_list, to_list, default_value=0):
+    """
+    Reclassifica todas as bandas de uma imagem com base em listas de valores antigos e novos.
+
+    Args:
+        image (ee.Image): Imagem de entrada com múltiplas bandas.
+        from_list (list): Lista de classes originais.
+        to_list (list): Lista de classes reclassificadas correspondentes.
+        default_value (int, optional): Valor padrão para pixels sem correspondência. Padrão é 0.
+
+    Returns:
+        ee.Image: Imagem com todas as bandas reclassificadas.
+    """
+    band_names = image.bandNames()
+
+    def reclassify_band(band_name):
+        band = image.select(band_name)
+        return band.remap(from_list, to_list, default_value).rename(band_name)
+
+    reclassified_bands = band_names.map(
+        lambda band_name: reclassify_band(ee.String(band_name))
+    )
+
+    return ee.ImageCollection(reclassified_bands).toBands().rename(band_names)
+
 
 
 def contingency_table(image, roi, crs="EPSG:4326"):
