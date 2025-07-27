@@ -2,6 +2,8 @@
 
 Este projeto realiza uma análise temporal das mudanças no uso e cobertura da terra (Land Use and Land Cover – LULC) no estado do Maranhão, com ênfase na classe de **silvicultura (floresta plantada)**, utilizando dados do MapBiomas Collection 9.
 
+![Print do mapa com recorte da área de estudo](ps_map.png)
+
 ## 📋 Descrição
 
 A análise abrange o período de 1993 a 2023, com intervalos decenais (1993, 2003, 2013, 2023), e emprega técnicas de processamento em nuvem via Google Earth Engine (GEE) para lidar com o grande volume de dados. As etapas subsequentes de análise estatística e visualização são realizadas em R, utilizando o pacote OpenLand.
@@ -109,6 +111,7 @@ Execute o notebook para criar o buffer ao redor das áreas de silvicultura:
 ```bash
 jupyter lab python/notebook/floresta_plantada_maranhao_buffer_23.ipynb
 ```
+> [**Versão google-colab**](https://colab.research.google.com/drive/1LKYjY_PHHk7hoU4UMJwgX93-0qHIW9Tn?usp=sharing)
 
 **Principais operações:**
 
@@ -125,6 +128,7 @@ Execute o notebook principal que utiliza o buffer criado na Etapa 1:
 ```bash
 jupyter lab python/notebook/floresta_plantada_maranhao_93_23.ipynb
 ```
+> [**Versão google-colab**](https://colab.research.google.com/drive/1JYm6jPNLgoaCjCofVPyTQrCZUaSKyavc?usp=sharing)
 
 **Principais operações:**
 
