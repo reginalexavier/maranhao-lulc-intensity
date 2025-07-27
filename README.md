@@ -37,11 +37,12 @@ Devido ao grande volume de dados do MapBiomas, o processamento é dividido em et
 📦 floresta_plantada_maranhao/
 ├── 📁 data/                    # Dados de entrada e saída
 │   └── 📁 output/
-│       └── 📁 tables/          # Tabelas CSV exportadas do GEE
+│       ├── 📁 tables/          # Tabelas CSV exportadas do GEE
+│       └── 📁 plot/            # Gráficos e visualizações geradas no R/OpenLand
 ├── 📁 python/                  # Scripts e notebooks Python
-│   ├── � notebook/            # Notebooks organizados
-│   │   ├── �📄 floresta_plantada_maranhao_buffer_23.ipynb  # Criação do buffer (Etapa 1)
-│   │   └── 📄 floresta_plantada_maranhao_93_23.ipynb     # Análise principal (Etapa 2)
+│   ├── notebook/               # Notebooks organizados
+│   │   ├── 📄 floresta_plantada_maranhao_buffer_23.ipynb  # Criação do buffer (Etapa 1)
+│   │   └── 📄 floresta_plantada_maranhao_93_23.ipynb      # Análise principal (Etapa 2)
 │   └── 📄 gee_utils.py         # Funções utilitárias para GEE
 ├── 📁 r/                       # Scripts R
 │   └── 📄 gee2OpenLand.r       # Análise OpenLand e visualizações (Etapa 3)
