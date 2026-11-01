@@ -8,6 +8,10 @@ default:
 sync:
     uv sync --locked
 
+# Autenticar explicitamente a conta no Google Earth Engine.
+auth config=configfile:
+    uv run floresta --config "{{config}}" gee auth
+
 # Conferir entrada estadual e crosswalk sem GEE.
 audit config=configfile:
     uv run floresta --config "{{config}}" audit
