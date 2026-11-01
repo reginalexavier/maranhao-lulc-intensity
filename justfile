@@ -1,5 +1,9 @@
 configfile := "config/estudo.toml"
 
+# Liste as receitas disponíveis e suas descrições.
+default:
+    @just --list
+
 # Instalar ambiente Python reprodutível.
 sync:
     uv sync --locked
