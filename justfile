@@ -28,10 +28,6 @@ analyze run_id config=configfile:
 results run_id config=configfile:
     uv run floresta --config "{{config}}" results --run-id "{{run_id}}" --verify
 
-# Executar o OpenLand sobre uma análise concluída.
-intensity run_id config=configfile:
-    uv run floresta --config "{{config}}" intensity --run-id "{{run_id}}"
-
 # Restaurar ambiente R explicitamente.
 r-setup:
     Rscript r/setup.R

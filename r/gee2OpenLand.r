@@ -1,206 +1,130 @@
-# https://reginalexavier.github.io/OpenLand/articles/openland_vignette.html
-library(tidyverse)
+# Análise interativa: execute as seções na ordem, a partir da raiz do projeto.
+# Referência: https://reginalexavier.github.io/OpenLand/articles/openland_vignette.html
+# Os CSVs já foram conferidos pelo processamento Python.
+
+# 1. Configuração ----
 library(OpenLand)
-library(here)
+library(dplyr)
 
-readr::read_csv("data/output/tables/multiStep_df_area.csv") %>%
-split(.$band_name)
+run_id <- "ma-col11-5anos-v1"  # Altere para a execução que deseja analisar.
+input_dir <- file.path("outputs", run_id, "tables")
+output_dir <- file.path("outputs", run_id, "intensity")
+category_n <- "FP"  # Categoria de interesse para ganhos.
+category_m <- "FF"  # Categoria de interesse para perdas.
 
-# transformando os dados do gee para o formato OpenLand
-lulc_Multistep  <- readr::read_csv("data/output/tables/multistep_contingency_results.csv") |>
-  mutate(Period = paste(yearFrom, yearTo, sep = "-"),
-  QtPixel = NA_integer_) |>
-  select(Period, From = from, To = to,
-        km2 = area_km2, QtPixel, Interval = interval,
-        yearFrom, yearTo)
+# 2. Carregar os CSVs e a legenda ----
+areas <- read.csv(file.path(input_dir, "multiStep_df_area.csv"))
+multistep <- read.csv(file.path(input_dir, "multistep_contingency_results.csv"))
+onestep <- read.csv(file.path(input_dir, "oneStep_contingency_results.csv"))
+tb_legend <- read.csv(file.path(input_dir, "tb_legend.csv"))
+tb_legend$categoryName <- factor(tb_legend$categoryName, levels = tb_legend$categoryName)
 
-lulc_Onestep  <- readr::read_csv("data/output/tables/oneStep_contingency_results.csv") |>
-  mutate(Period = paste(yearFrom, yearTo, sep = "-"),
-  QtPixel = NA_integer_) |>
-  select(Period, From = from, To = to,
-        km2 = area_km2, QtPixel, Interval = interval,
-        yearFrom, yearTo)
+# 3. Montar o dataset no formato do OpenLand ----
+# QtPixel vem dos CSVs: são as contagens reais, sem substituir por NA.
+lulc_Multistep <- multistep |>
+  mutate(Period = paste(yearFrom, yearTo, sep = "-")) |>
+  select(Period, From = from, To = to, km2 = area_km2,
+         QtPixel, Interval = interval, yearFrom, yearTo)
 
+lulc_Onestep <- onestep |>
+  mutate(Period = paste(yearFrom, yearTo, sep = "-")) |>
+  select(Period, From = from, To = to, km2 = area_km2,
+         QtPixel, Interval = interval, yearFrom, yearTo)
 
+years <- sort(unique(c(lulc_Multistep$yearFrom, lulc_Multistep$yearTo)))
+totalArea <- areas |>
+  filter(band_name == paste0("classification_", min(years))) |>
+  summarise(area_km2 = sum(area_km2), QtPixel = sum(QtPixel))
+totalInterval <- max(years) - min(years)
 
-totalArea <- lulc_Multistep %>% group_by(Period) %>%
-  summarise(area_km2 = sum(km2),
-            QtPixel = sum(QtPixel))
-
-totalInterval <- last(lulc_Multistep$yearTo) - first(lulc_Multistep$yearFrom)
-
-
-tb_legend <- tibble(categoryValue = c(1, 2, 3,
-                                      4, 5, 6,
-                                      7, 8, 9),
-                    categoryName = factor(c("FF", "HSV",
-                                            "PA", "AG", "FP", "Mosaic",
-                                            "NVA", "Water", "NOb"),
-                                     levels = c("FF", "HSV",
-                                            "PA", "AG", "FP", "Mosaic",
-                                            "NVA", "Water", "NOb")),
-                    color = c("#1f8d49", "#d6bc74", "#edde8e",
-                    "#E974ED", "#7a5900", "#ffefc3", "#d4271e", "#2532e4", "#ffffff"),
-                    longNames = c("Forest", "Herbaceous and Shrubby Vegetation",
-                    "Pasture", "Agriculture", "Forest Plantation", "Mosaic of Uses",
-                    "Non vegetated area", "Water", "Not Observed")
+lulc_dataset <- list(
+  lulc_Multistep = lulc_Multistep,
+  lulc_Onestep = lulc_Onestep,
+  tb_legend = tb_legend,
+  totalArea = totalArea,
+  totalInterval = totalInterval
 )
 
+# 4. Análise de intensidade ----
+intensity <- intensityAnalysis(
+  dataset = lulc_dataset, category_n = category_n, category_m = category_m,
+  area_km2 = TRUE
+)
+names(intensity)
 
-tb_legend |> select(1,2,4)
+# 5. Gráficos da análise de intensidade ----
+# Ajuste cada chamada e reexecute somente o gráfico de interesse.
 
-
-
-# Criando a saida parecida com o OpenLand, que é uma lista de objetos
-# o resultado é equivalente a OpenLand::contingencyTable(), só que feito no gee e formatado aqui
-# Aqui segue o fluxo do vingnete do OpenLand
-# https://reginalexavier.github.io/OpenLand/articles/openland_vignette.html
-# e o exemplo do OpenLand::intensityAnalysis()
-MA_1993_2023 <- list(lulc_Multistep = lulc_Multistep,
-                         lulc_Onestep = lulc_Onestep,
-                         tb_legend = tb_legend[, 1:3], # deixando de fora a coluna longNames
-                         totalArea = totalArea[1,c(2,3)],
-                         totalInterval = totalInterval
-                         )
-
-# como escolher as classes n e m?
-# Geralmente, n é uma categoria de destino que experimentou ganhos relevantes
-# e m uma categoria com perdas importantes
-# aqui o foco é analisar a Floresta Plantada (FP) e Floresta (FF)
-intensityAnalysisMA <- OpenLand::intensityAnalysis(dataset = MA_1993_2023,
-                            category_n = "FP", # Floresta Plantada
-                            category_m = "FF") # Floresta Nativa
-
-# objetos criados
-names(intensityAnalysisMA)
-
-
-# Interval Level
-
-plot(intensityAnalysisMA$interval_lvl,
+# Nível de intervalo
+plot(intensity$interval_lvl,
      labels = c(leftlabel = "Interval Change Area (%)",
                 rightlabel = "Annual Change Area (%)"),
      marginplot = c(-8, 0), labs = c("Changes", "Uniform Rate"),
      leg_curv = c(x = 2/10, y = 3/10))
 
-
-# Category Level
-## Gain Area
-plot(intensityAnalysisMA$category_lvlGain,
+# Nível de categoria: ganhos
+plot(intensity$category_lvlGain,
      labels = c(leftlabel = bquote("Gain Area (" ~ km^2 ~ ")"),
                 rightlabel = "Intensity Gain (%)"),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
      leg_curv = c(x = 5/10, y = 5/10))
 
-
-## Loss Area
-plot(intensityAnalysisMA$category_lvlLoss,
+# Nível de categoria: perdas
+plot(intensity$category_lvlLoss,
      labels = c(leftlabel = bquote("Loss Area (" ~ km^2 ~ ")"),
                 rightlabel = "Loss Intensity (%)"),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
      leg_curv = c(x = 5/10, y = 5/10))
 
-# Transition Level
-## Gain of the n category
-
-plot(intensityAnalysisMA$transition_lvlGain_n,
-     labels = c(leftlabel = bquote("Gain of PF (" ~ km^2 ~ ")"),
-                rightlabel = "Intensity Gain of PF (%)"),
+# Nível de transição: ganhos da categoria n
+plot(intensity$transition_lvlGain_n,
+     labels = c(leftlabel = bquote("Gain of" ~ .(category_n) ~ "(" ~ km^2 ~ ")"),
+                rightlabel = paste("Intensity Gain of", category_n, "(%)")),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
      leg_curv = c(x = 1/10, y = 1/10))
 
-## Loss of the m category
-plot(intensityAnalysisMA$transition_lvlLoss_m,
-     labels = c(leftlabel = bquote("Loss of FF (" ~ km^2 ~ ")"),
-                rightlabel = "Intensity Loss of FF (%)"),
+# Nível de transição: perdas da categoria m
+plot(intensity$transition_lvlLoss_m,
+     labels = c(leftlabel = bquote("Loss of" ~ .(category_m) ~ "(" ~ km^2 ~ ")"),
+                rightlabel = paste("Intensity Loss of", category_m, "(%)")),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
      leg_curv = c(x = 1/10, y = 5/10))
 
+# 6. Outras visualizações ----
+p_evolution <- barplotLand(
+  dataset = lulc_Multistep, legendtable = tb_legend,
+  xlab = "Year", ylab = bquote("Area (" ~ km^2 ~ ")"), area_km2 = TRUE
+)
+print(p_evolution)
 
+p_netgross <- netgrossplot(
+  dataset = lulc_Multistep, legendtable = tb_legend,
+  xlab = "LUC Category", ylab = bquote("Area (" ~ km^2 ~ ")"),
+  changesLabel = c(GC = "Gross changes", NG = "Net Gain", NL = "Net Loss"),
+  color = c(GC = "gray70", NG = "#006400", NL = "#EE2C2C")
+)
+print(p_netgross)
 
-# Miscellaneous visualization tools
-## Net and Gross gain and loss
+chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
 
+# Exiba estes objetos no Viewer do RStudio/VS Code.
+sankey_onestep <- sankeyLand(dataset = lulc_Onestep, legendtable = tb_legend)
+sankey_onestep
+sankey_multistep <- sankeyLand(dataset = lulc_Multistep, legendtable = tb_legend)
+sankey_multistep
 
-netgrossplot(dataset = MA_1993_2023$lulc_Multistep,
-             legendtable = MA_1993_2023$tb_legend,
-             xlab = "LUC Category",
-             ylab = bquote("Area (" ~ km^2 ~ ")"),
-             changesLabel = c(GC = "Gross changes", NG = "Net Gain", NL = "Net Loss"),
-             color = c(GC = "gray70", NG = "#006400", NL = "#EE2C2C")
-             )
+# 7. Salvar as figuras escolhidas e a sessão ----
+# Execute após conferir os gráficos. Reexecutar substitui as figuras da mesma execução.
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
+ggplot2::ggsave(file.path(output_dir, "evolution.png"), plot = p_evolution,
+                width = 10, height = 8, dpi = 300)
+ggplot2::ggsave(file.path(output_dir, "netgrossplot.png"), plot = p_netgross,
+                width = 8, height = 10, dpi = 300)
 
-
-# Chord Diagram OneStep (1993-2023)
-chordDiagramLand(dataset = MA_1993_2023$lulc_Onestep,
-                 legendtable = MA_1993_2023$tb_legend)
-
-# Sankey One Step (1993-2023)
-sankeyLand(dataset = MA_1993_2023$lulc_Onestep,
-           legendtable = MA_1993_2023$tb_legend)
-
-# Sankey Multi Step
-sankeyLand(dataset = MA_1993_2023$lulc_Multistep,
-           legendtable = MA_1993_2023$tb_legend)
-
-# Evolution bar plot
-barplotLand(dataset = MA_1993_2023$lulc_Multistep,
-          legendtable = MA_1993_2023$tb_legend,
-          xlab = "Year",
-          ylab = bquote("Area (" ~ km^2~ ")"),
-          area_km2 = TRUE)
-
-# Como exportar os plots
-# segue abaixo o exemplo do barplot
-# exemplos com evolution barplot, netgrossplot
-# é possível fazer o mesmo com os outros plots, como interval_lvl, category_lvlLoss,
-# transition_lvlGain_n, transition_lvlLoss_m, etc.
-# Os Sankey, por serem interativos, não são exportáveis como imagens porém
-# podem ser ampliadas e clipadas pela tela do navegador
-
-# --- evolution barplot
-ratio <- 2 # ajustando o tamanho do gráfico
-png(here("data", "output", "plot", "evolution.png"),
-    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 12,
-    res = 400)
-par(mar = c(0, 0, 0, 0))
-
-barplotLand(dataset = MA_1993_2023$lulc_Multistep,
-          legendtable = MA_1993_2023$tb_legend,
-          xlab = "Year",
-          ylab = bquote("Area (" ~ km^2~ ")"),
-          area_km2 = TRUE)
-
+png(file.path(output_dir, "chordDiagram.png"), width = 2000, height = 1600, res = 300)
+chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
 dev.off()
 
-# --- netgrossplot
-ratio <- 1.5
-png(here("data", "output", "plot", "netgrossplot.png"),
-    width = (1600 * ratio), height = (2000 * ratio), units = "px", pointsize = 12,
-    res = 400)
-par(mar = c(0, 0, 0, 0))
-
-netgrossplot(dataset = MA_1993_2023$lulc_Multistep,
-             legendtable = MA_1993_2023$tb_legend,
-             xlab = "LUC Category",
-             ylab = bquote("Area (" ~ km^2 ~ ")"),
-             changesLabel = c(GC = "Gross changes", NG = "Net Gain", NL = "Net Loss"),
-             color = c(GC = "gray70", NG = "#006400", NL = "#EE2C2C")
-             )
-
-dev.off()
-
-
-
-# --- chordDiagram
-ratio <- 2
-png(here("data", "output", "plot", "chordDiagram.png"),
-    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 12,
-    res = 400)
-par(mar = c(0, 0, 0, 0))
-
-chordDiagramLand(dataset = MA_1993_2023$lulc_Onestep,
-                 legendtable = MA_1993_2023$tb_legend)
-
-dev.off()
+# Para salvar um gráfico de intensidade, envolva a chamada escolhida em png()/dev.off().
+writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt"))

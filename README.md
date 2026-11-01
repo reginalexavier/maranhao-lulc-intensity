@@ -61,14 +61,19 @@ Os manifestos identificam fonte, grade, limite, legenda, código e integridade.
 Áreas estão em **km² elipsoidais WGS84**, sem arredondamento analítico.
 
 ```bash
-# Preparação explícita do ambiente R e execução do OpenLand.
+# Preparação explícita do ambiente R.
 Rscript r/setup.R
-uv run floresta --config config/estudo.toml intensity --run-id ma-col11-5anos-v1
 
 # Notebooks para conferência, EDA e visualizações.
 uv sync --locked --group exploration
 uv run jupyter lab notebooks/
 ```
+
+Para a análise de intensidade, abra `r/gee2OpenLand.r` no RStudio ou VS Code,
+ajuste `run_id` e execute as seções em ordem, com a raiz do projeto como
+diretório de trabalho. Os objetos ficam disponíveis na sessão R; cada gráfico
+pode ser ajustado separadamente. A última seção exporta os PNGs escolhidos e
+registra `sessionInfo()`. Veja o [guia de uso](docs/uso.md#r-e-openland).
 
 ## Documentação
 

@@ -96,24 +96,36 @@ Execute `Rscript r/setup.R` na raiz para restaurar o ambiente descrito em
 exigir compiladores de sistema para dependências R (inclusive Fortran para
 igraph). Não modifica o ambiente Python. O script de bootstrap é idempotente.
 
-```bash
-# Somente o adaptador e os balanços, sem exigir OpenLand.
-uv run floresta intensity --run-id ma-col11-5anos-v1 --validate-only
+Abra `r/gee2OpenLand.r` no RStudio ou VS Code e execute suas seções em ordem.
+Use a raiz do projeto como diretório de trabalho. Ajuste `run_id` na primeira
+seção para apontar uma execução concluída; `category_n` e `category_m` no
+próprio script controlam as categorias de interesse desta análise.
 
-# Análise de intensidade, parâmetros opcionais das categorias de interesse.
-uv run floresta intensity --run-id ma-col11-5anos-v1 --category-n FP --category-m FF
-```
+O roteiro é linear, seguindo os passos da vignette do OpenLand:
 
-O adaptador R verifica os CSVs, marginais e suporte antes de criar o dataset.
-Usa contagens reais e a legenda exportada. O resultado fica em
-`outputs/ID/intensity/`: dataset e intensidade em RDS, figuras em PDF,
-parâmetros, versões carregadas e `sessionInfo.txt`, com manifesto próprio.
-Sankey pode ser explorado em R a partir do dataset RDS; não há captura de tela
-automática. Produtos R existentes não são sobrescritos.
+1. Definir diretórios e categorias de interesse.
+2. Carregar áreas, contingências e legenda dos CSVs exportados.
+3. Adaptar as tabelas para o dataset do OpenLand, mantendo `QtPixel` real.
+4. Executar `intensityAnalysis()`.
+5. Examinar os gráficos de intervalo, categoria e transição individualmente.
+6. Explorar evolução, ganhos/perdas, chord e Sankeys one/multistep.
+7. Exportar as figuras escolhidas em PNG e gravar `sessionInfo.txt`.
 
-Uso direto: `Rscript r/gee2OpenLand.r --input outputs/ID/tables --output DESTINO`.
-Para exploração interativa, `source("r/gee2OpenLand.r")` carrega funções sem
-executar a análise. `read_openland("outputs/ID/tables")` retorna o dataset.
+Os objetos `areas`, `lulc_dataset`, `intensity`, `p_evolution`, `p_netgross` e
+os dois Sankeys ficam disponíveis na sessão. Os Sankeys podem ser exibidos
+no Viewer; não são convertidos automaticamente para imagens estáticas.
+
+A seção final salva `evolution.png`, `netgrossplot.png`, `chordDiagram.png`
+e `sessionInfo.txt` em `outputs/ID/intensity/`. É possível editar dimensões,
+resolução, nomes ou acrescentar exportações para os gráficos de intensidade.
+Reexecutar essa seção substitui as figuras de mesmo nome, sem recalcular os
+rasters ou alterar os CSVs. O script não cria RDS ou manifestos próprios.
+
+Marginais, suporte e contagens já são conferidos no processamento Python;
+o roteiro R se concentra na adaptação, análise e visualização. Não há comando
+`floresta intensity` nem argumentos de terminal para essa etapa interativa.
+`source("r/gee2OpenLand.r")` executa o roteiro inteiro, inclusive a exportação;
+para trabalhar por passos, execute as seções pelo editor.
 
 ## Logs, notebooks e verificações
 
