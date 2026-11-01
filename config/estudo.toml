@@ -16,8 +16,8 @@ project = "ee-redgi03"
 [acquisition]
 start = 1993
 end = 2023
-max_requests = 2
-max_tile_size_mb = 4
+max_requests = 4
+max_tile_size_mb = 8
 attempts = 3
 retry_delay_seconds = 5
 
