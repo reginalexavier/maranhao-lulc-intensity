@@ -1,0 +1,37 @@
+[source]
+collection = "11"
+version = "v3"
+asset_id = "projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3"
+band_template = "classification_{year}"
+
+[roi]
+# IBGE: MA_UF_2025, convertido sem reprojeção/reparo; camada em SIRGAS 2000.
+# Procedência e conferências: ../docs/limite_estadual.md.
+path = "../data/inputs/maranhao.gpkg"
+layer = "maranhao"
+
+[earth_engine]
+project = "ee-redgi03"
+
+[acquisition]
+start = 1993
+end = 2023
+max_requests = 2
+max_tile_size_mb = 4
+attempts = 3
+retry_delay_seconds = 5
+
+[analysis]
+start = 1993
+end = 2023
+step = 5
+# Alternativa: substitua start/end/step por years = [1993, 2003, 2023].
+crosswalk = "crosswalk_col11.csv"
+category_n = "FP"
+category_m = "FF"
+
+[paths]
+raw = "../data/raw"
+processed = "../data/processed"
+outputs = "../outputs"
+logs = "../logs"

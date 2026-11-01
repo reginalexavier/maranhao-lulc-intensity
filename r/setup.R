@@ -1,0 +1,18 @@
+# Instalação explícita, local ao projeto; nunca executada ao importar Python.
+root <- normalizePath(".", mustWork = TRUE)
+if (!file.exists(file.path(root, "pyproject.toml"))) stop("Execute na raiz do repositório")
+local_library <- file.path(root, "renv", "bootstrap-library")
+dir.create(local_library, recursive = TRUE, showWarnings = FALSE)
+.libPaths(c(local_library, .libPaths()))
+if (!requireNamespace("renv", quietly = TRUE)) {
+  install.packages("renv", repos = "https://cloud.r-project.org", lib = local_library)
+}
+Sys.setenv(RENV_PATHS_ROOT = file.path(root, "renv", "cache"))
+if (file.exists("renv.lock")) {
+  renv::restore(project = root, prompt = FALSE)
+  renv::activate(project = root)
+} else {
+  renv::init(project = root, bare = TRUE, restart = FALSE)
+  renv::install("OpenLand@1.0.5")
+  renv::snapshot(project = root, packages = c("renv", "OpenLand"), prompt = FALSE)
+}
