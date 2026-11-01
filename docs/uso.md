@@ -113,10 +113,16 @@ O roteiro é linear, seguindo os passos da vignette do OpenLand:
 
 Os objetos `areas`, `lulc_dataset`, `intensity`, `p_evolution`, `p_netgross` e
 os dois Sankeys ficam disponíveis na sessão. Os Sankeys podem ser exibidos
-no Viewer; não são convertidos automaticamente para imagens estáticas.
+no Viewer e são exportados na seção final para HTML e PNG com `webshot2`.
 
-A seção final salva `evolution.png`, `netgrossplot.png`, `chordDiagram.png`
-e `sessionInfo.txt` em `outputs/ID/intensity/`. É possível editar dimensões,
+A seção final salva `evolution.png`, `netgrossplot.png`, `chordDiagram.png`,
+`sankey_onestep.html/.png`, `sankey_multistep.html/.png` e `sessionInfo.txt`
+em `outputs/ID/intensity/`. Os HTMLs usam pastas auxiliares `_files`, que
+devem acompanhá-los para abrir os gráficos interativos em outro local.
+Para as capturas, é necessário Chromium/Chrome instalado; `webshot2` faz
+parte do ambiente restaurado por `Rscript r/setup.R`.
+Nos Sankeys, `vwidth`/`vheight` controlam o layout e `zoom` a resolução da captura.
+É possível editar dimensões,
 resolução, nomes ou acrescentar exportações para os gráficos de intensidade.
 Reexecutar essa seção substitui as figuras de mesmo nome, sem recalcular os
 rasters ou alterar os CSVs. O script não cria RDS ou manifestos próprios.

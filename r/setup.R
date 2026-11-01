@@ -14,5 +14,6 @@ if (file.exists("renv.lock")) {
 } else {
   renv::init(project = root, bare = TRUE, restart = FALSE)
   renv::install("OpenLand@1.0.5")
-  renv::snapshot(project = root, packages = c("renv", "OpenLand"), prompt = FALSE)
+  renv::install("webshot2")
+  renv::snapshot(project = root, packages = c("renv", "OpenLand", "webshot2"), prompt = FALSE)
 }

@@ -126,5 +126,23 @@ png(file.path(output_dir, "chordDiagram.png"), width = 2000, height = 1600, res 
 chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
 dev.off()
 
+# Sankeys: preserve o HTML interativo e capture o PNG com Chromium/Chrome.
+# vwidth/vheight ajustam o layout; zoom aumenta a resolução da captura.
+html_onestep <- file.path(output_dir, "sankey_onestep.html")
+htmlwidgets::saveWidget(sankey_onestep, file = html_onestep, selfcontained = FALSE)
+webshot2::webshot(
+  url = normalizePath(html_onestep),
+  file = file.path(output_dir, "sankey_onestep.png"),
+  vwidth = 1600, vheight = 900, zoom = 2, delay = 1
+)
+
+html_multistep <- file.path(output_dir, "sankey_multistep.html")
+htmlwidgets::saveWidget(sankey_multistep, file = html_multistep, selfcontained = FALSE)
+webshot2::webshot(
+  url = normalizePath(html_multistep),
+  file = file.path(output_dir, "sankey_multistep.png"),
+  vwidth = 1600, vheight = 900, zoom = 2, delay = 1
+)
+
 # Para salvar um gráfico de intensidade, envolva a chamada escolhida em png()/dev.off().
 writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt"))
