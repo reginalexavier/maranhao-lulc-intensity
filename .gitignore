@@ -244,4 +244,26 @@ rsconnect/
 
 # Custom rules (everything added below won't be overriden by 'Generate .gitignore File' if you use 'Update' option)
 */revision/*
+revisao/*
 tmp/*
+
+# Fluxo estadual; referências históricas em data/output continuam versionadas.
+data/inputs/*
+!data/inputs/.gitkeep
+/data/raw/*
+!data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/outputs/*
+!/outputs/.gitkeep
+/logs/
+/.ruff_cache/
+/renv/library/
+/renv/staging/
+/r/library/
+!/docs/
+/docs/legacy/*
+!/config/*.csv
+/renv/bootstrap-library/
+/renv/cache/
+!/config/legend_col11.source.json
