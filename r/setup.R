@@ -9,7 +9,10 @@ if (!requireNamespace("renv", quietly = TRUE)) {
 }
 Sys.setenv(RENV_PATHS_ROOT = file.path(root, "renv", "cache"))
 if (file.exists("renv.lock")) {
-  renv::restore(project = root, prompt = FALSE)
+  # --vanilla não ativa o projeto: o destino precisa ser explícito para não
+  # conferir/restaurar a biblioteca de bootstrap e os pacotes pessoais.
+  project_library <- renv::paths$library(project = root)
+  renv::restore(project = root, library = project_library, prompt = FALSE)
   renv::activate(project = root)
 } else {
   renv::init(project = root, bare = TRUE, restart = FALSE)
