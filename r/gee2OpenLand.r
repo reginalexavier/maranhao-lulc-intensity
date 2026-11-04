@@ -26,10 +26,22 @@ lulc_Multistep <- multistep |>
   select(Period, From = from, To = to, km2 = area_km2,
          QtPixel, Interval = interval, yearFrom, yearTo)
 
+# checar se a soma de km2 e QtPixel bate com a área total do período
+# 329648.5 km2
+lulc_Multistep |>
+  group_by(Period) |>
+  summarise(km2 = sum(km2), QtPixel = sum(QtPixel), .groups = "drop")
+
 lulc_Onestep <- onestep |>
   mutate(Period = paste(yearFrom, yearTo, sep = "-")) |>
   select(Period, From = from, To = to, km2 = area_km2,
          QtPixel, Interval = interval, yearFrom, yearTo)
+
+# checar se a soma de km2 e QtPixel bate com a área total do período
+# 329648.5 km2
+lulc_Onestep |>
+  group_by(Period) |>
+  summarise(km2 = sum(km2), QtPixel = sum(QtPixel), .groups = "drop")
 
 years <- sort(unique(c(lulc_Multistep$yearFrom, lulc_Multistep$yearTo)))
 totalArea <- areas |>
