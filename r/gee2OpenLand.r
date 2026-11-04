@@ -108,6 +108,8 @@ print(p_netgross)
 chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
 
 # Exiba estes objetos no Viewer do RStudio/VS Code.
+# Em um terminal R sem Viewer, se getOption("browser") retornar "", execute:
+# options(browser = "xdg-open")  # Linux: abre no navegador padrão do sistema.
 sankey_onestep <- sankeyLand(dataset = lulc_Onestep, legendtable = tb_legend)
 sankey_onestep
 sankey_multistep <- sankeyLand(dataset = lulc_Multistep, legendtable = tb_legend)
