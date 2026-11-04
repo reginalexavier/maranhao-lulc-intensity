@@ -19,6 +19,10 @@ onestep <- read.csv(file.path(input_dir, "oneStep_contingency_results.csv"))
 tb_legend <- read.csv(file.path(input_dir, "tb_legend.csv"))
 tb_legend$categoryName <- factor(tb_legend$categoryName, levels = tb_legend$categoryName)
 
+tb_legend$longName <- c("Forest", "Herbaceous and Shrubby Vegetation",
+                    "Pasture", "Agriculture", "Forest Plantation", "Mosaic of Uses",
+                    "Non vegetated area", "Water")
+
 # 3. Montar o dataset no formato do OpenLand ----
 # QtPixel vem dos CSVs: são as contagens reais, sem substituir por NA.
 lulc_Multistep <- multistep |>
@@ -68,39 +72,44 @@ names(intensity)
 # Ajuste cada chamada e reexecute somente o gráfico de interesse.
 
 # Nível de intervalo
-plot(intensity$interval_lvl,
+p_interval <- plot(intensity$interval_lvl,
      labels = c(leftlabel = "Interval Change Area (%)",
                 rightlabel = "Annual Change Area (%)"),
      marginplot = c(-8, 0), labs = c("Changes", "Uniform Rate"),
-     leg_curv = c(x = 2/10, y = 3/10))
+     leg_curv = c(x = 1/10, y = 3/10))
+print(p_interval)
 
 # Nível de categoria: ganhos
-plot(intensity$category_lvlGain,
+p_category_gain <- plot(intensity$category_lvlGain,
      labels = c(leftlabel = bquote("Gain Area (" ~ km^2 ~ ")"),
                 rightlabel = "Intensity Gain (%)"),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
      leg_curv = c(x = 5/10, y = 5/10))
+print(p_category_gain)
 
 # Nível de categoria: perdas
-plot(intensity$category_lvlLoss,
+p_category_loss <- plot(intensity$category_lvlLoss,
      labels = c(leftlabel = bquote("Loss Area (" ~ km^2 ~ ")"),
                 rightlabel = "Loss Intensity (%)"),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
      leg_curv = c(x = 5/10, y = 5/10))
+print(p_category_loss)
 
 # Nível de transição: ganhos da categoria n
-plot(intensity$transition_lvlGain_n,
+p_transition_gain <- plot(intensity$transition_lvlGain_n,
      labels = c(leftlabel = bquote("Gain of" ~ .(category_n) ~ "(" ~ km^2 ~ ")"),
                 rightlabel = paste("Intensity Gain of", category_n, "(%)")),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
      leg_curv = c(x = 1/10, y = 1/10))
+print(p_transition_gain)
 
 # Nível de transição: perdas da categoria m
-plot(intensity$transition_lvlLoss_m,
+p_transition_loss <- plot(intensity$transition_lvlLoss_m,
      labels = c(leftlabel = bquote("Loss of" ~ .(category_m) ~ "(" ~ km^2 ~ ")"),
                 rightlabel = paste("Intensity Loss of", category_m, "(%)")),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
      leg_curv = c(x = 1/10, y = 5/10))
+print(p_transition_loss)
 
 # 6. Outras visualizações ----
 p_evolution <- barplotLand(
@@ -117,7 +126,8 @@ p_netgross <- netgrossplot(
 )
 print(p_netgross)
 
-chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
+p_chord <- chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
+print(p_chord)
 
 # Exiba estes objetos no Viewer do RStudio/VS Code.
 # Em um terminal R sem Viewer, se getOption("browser") retornar "", execute:
@@ -130,6 +140,17 @@ sankey_multistep
 # 7. Salvar as figuras escolhidas e a sessão ----
 # Execute após conferir os gráficos. Reexecutar substitui as figuras da mesma execução.
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+ggplot2::ggsave(file.path(output_dir, "intervalplot.png"), plot = p_interval,
+                width = 10, height = 8, dpi = 300)
+ggplot2::ggsave(file.path(output_dir, "category_gainplot.png"), plot = p_category_gain,
+                width = 10, height = 8, dpi = 300)
+ggplot2::ggsave(file.path(output_dir, "category_lossplot.png"), plot = p_category_loss,
+                width = 10, height = 8, dpi = 300)
+ggplot2::ggsave(file.path(output_dir, "transition_gainplot.png"), plot = p_transition_gain,
+                width = 10, height = 8, dpi = 300)
+ggplot2::ggsave(file.path(output_dir, "transition_lossplot.png"), plot = p_transition_loss,
+                width = 10, height = 8, dpi = 300)
 
 ggplot2::ggsave(file.path(output_dir, "evolution.png"), plot = p_evolution,
                 width = 10, height = 8, dpi = 300)
@@ -157,6 +178,5 @@ webshot2::webshot(
   file = file.path(output_dir, "sankey_multistep.png"),
   vwidth = 1600, vheight = 900, zoom = 2, delay = 1
 )
-
-# Para salvar um gráfico de intensidade, envolva a chamada escolhida em png()/dev.off().
+# Salvar informações da sessão para reprodutibilidade
 writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt"))
