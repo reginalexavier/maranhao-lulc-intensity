@@ -140,7 +140,9 @@ def _write_tables(folder, record, values):
             rows,
         )
     write_csv(
-        folder / "tb_legend.csv", ["categoryValue", "categoryName", "color"], record["legend"]
+        folder / "tb_legend.csv",
+        ["categoryValue", "categoryName", "longName", "color"],
+        record["legend"],
     )
     diagnostics = []
     common = record["common_support"]

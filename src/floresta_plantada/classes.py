@@ -15,6 +15,7 @@ def load_crosswalk(path):
             "original_name",
             "target_class",
             "target_name",
+            "target_long_name",
             "color",
             "treatment",
         }
@@ -34,7 +35,9 @@ def load_crosswalk(path):
             raise ValueError(f"Código original inválido ou duplicado: {original}")
         if treatment not in ("include", "exclude"):
             raise ValueError("treatment deve ser include ou exclude.")
-        if not row["original_name"].strip() or not row["target_name"].strip():
+        if any(
+            not row[key].strip() for key in ("original_name", "target_name", "target_long_name")
+        ):
             raise ValueError("Crosswalk exige nomes não vazios.")
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", row["color"]):
             raise ValueError("Cor inválida no crosswalk.")
@@ -47,7 +50,12 @@ def load_crosswalk(path):
             continue
         if original in (0, 27) or not 1 <= target <= 8:
             raise ValueError("0 e 27 são excluídos; grupos analíticos permitidos: 1–8.")
-        entry = {"categoryValue": target, "categoryName": row["target_name"], "color": row["color"]}
+        entry = {
+            "categoryValue": target,
+            "categoryName": row["target_name"],
+            "longName": row["target_long_name"],
+            "color": row["color"],
+        }
         if target in legend and legend[target] != entry:
             raise ValueError(f"Grupo {target} com nomes ou cores conflitantes.")
         legend[target] = entry

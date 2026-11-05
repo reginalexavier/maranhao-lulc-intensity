@@ -29,6 +29,18 @@ def test_full_pipeline_common_mask_and_csv_contract(study):
     assert 1994 not in record["years"]
     output = analyze(config, "test")
     tables = Path(output["manifest"]).parent / "tables"
+    legend = csv_rows(tables / "tb_legend.csv")
+    assert {int(row["categoryValue"]): row["longName"] for row in legend} == {
+        1: "Forest",
+        2: "Herbaceous or Shrubby Vegetation",
+        3: "Pasture",
+        4: "Agriculture",
+        5: "Forest Plantation",
+        6: "Mosaic of Uses",
+        7: "Non vegetated area",
+        8: "Water",
+    }
+    assert legend[4]["categoryName"] == "FP"
     areas = csv_rows(tables / "multiStep_df_area.csv")
     multi = csv_rows(tables / "multistep_contingency_results.csv")
     one = csv_rows(tables / "oneStep_contingency_results.csv")
@@ -153,4 +165,16 @@ def test_bad_crosswalk_duplicate_is_rejected(tmp_path):
     path = tmp_path / "crosswalk.csv"
     path.write_text(source + source.splitlines()[1] + "\n")
     with pytest.raises(ValueError, match="duplicado"):
+        load_crosswalk(path)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "error"),
+    [("Forest", "", "nomes não vazios"), ("Forest", "Savanna", "conflitantes")],
+)
+def test_bad_crosswalk_long_name_is_rejected(tmp_path, old, new, error):
+    source = (ROOT / "config/crosswalk_col11.csv").read_text()
+    path = tmp_path / "crosswalk.csv"
+    path.write_text(source.replace(f",{old},", f",{new},", 1))
+    with pytest.raises(ValueError, match=error):
         load_crosswalk(path)

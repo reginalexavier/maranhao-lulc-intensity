@@ -75,8 +75,14 @@ pode ser repetido com a mesma configuração/código; não há checkpoint por ja
 | `multiStep_df_area.csv`             | `class,area_km2,band_name,QtPixel`                  |
 | `multistep_contingency_results.csv` | `from,to,area_km2,yearFrom,yearTo,interval,QtPixel` |
 | `oneStep_contingency_results.csv`   | Mesmo esquema das contingências                     |
-| `tb_legend.csv`                     | `categoryValue,categoryName,color`                  |
+| `tb_legend.csv`                     | `categoryValue,categoryName,longName,color`                  |
 | `coverage_diagnostics.csv`          | `year,reason,QtPixel,area_km2`                      |
+
+Os nomes longos vêm de `target_long_name` no crosswalk; `categoryName`
+preserva as siglas. Os códigos agregados são próprios do estudo, distintos dos
+códigos originais MapBiomas. FF/Forest inclui as formações savânicas.
+Execuções novas exportam `longName`; para CSVs antigos, o roteiro R busca os
+nomes no crosswalk por código e confere as siglas, sem alterar os arquivos.
 
 CSVs usam UTF-8, vírgula delimitadora e ponto decimal. `QtPixel` é a contagem
 inteira real; áreas mantêm precisão de ponto flutuante. Matrizes incluem todas
