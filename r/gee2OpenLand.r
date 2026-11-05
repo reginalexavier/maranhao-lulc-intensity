@@ -19,9 +19,21 @@ onestep <- read.csv(file.path(input_dir, "oneStep_contingency_results.csv"))
 tb_legend <- read.csv(file.path(input_dir, "tb_legend.csv"))
 tb_legend$categoryName <- factor(tb_legend$categoryName, levels = tb_legend$categoryName)
 
-tb_legend$longName <- c("Forest", "Herbaceous and Shrubby Vegetation",
-                    "Pasture", "Agriculture", "Forest Plantation", "Mosaic of Uses",
-                    "Non vegetated area", "Water")
+# Compatibilidade com execuções anteriores, sem modificar os CSVs publicados.
+if (!"longName" %in% names(tb_legend)) {
+  crosswalk <- read.csv("config/crosswalk_col11.csv")
+  legend_names <- unique(crosswalk[crosswalk$treatment == "include",
+                                 c("target_class", "target_name", "target_long_name")])
+  if (anyDuplicated(legend_names$target_class)) {
+    stop("Crosswalk com nomes conflitantes para o mesmo grupo.")
+  }
+  legend_index <- match(tb_legend$categoryValue, legend_names$target_class)
+  if (anyNA(legend_index) ||
+      any(as.character(tb_legend$categoryName) != legend_names$target_name[legend_index])) {
+    stop("A legenda da execução não corresponde aos grupos do crosswalk atual.")
+  }
+  tb_legend$longName <- legend_names$target_long_name[legend_index]
+}
 
 # 3. Montar o dataset no formato do OpenLand ----
 # QtPixel vem dos CSVs: são as contagens reais, sem substituir por NA.
