@@ -170,7 +170,11 @@ par(mar = c(0, 0, 0, 0))
 barplotLand(
   dataset = lulc_Multistep, legendtable = tb_legend,
   xlab = "Year", ylab = bquote("Area (" ~ km^2 ~ ")"), area_km2 = TRUE
-)
+) +
+  ggplot2::scale_y_continuous(
+    labels = scales::label_number(scale = 1e-3, accuracy = 1)
+  ) +
+  ggplot2::labs(y = expression(Area~(10^3~km^2)))
 
 dev.off()
 
@@ -189,7 +193,11 @@ netgrossplot(
   xlab = "LUC Category", ylab = bquote("Area (" ~ km^2 ~ ")"),
   changesLabel = c(GC = "Gross changes", NG = "Net Gain", NL = "Net Loss"),
   color = c(GC = "gray70", NG = "#006400", NL = "#EE2C2C")
-)
+) +
+  ggplot2::scale_y_continuous(
+    labels = scales::label_number(scale = 1e-3, accuracy = 1)
+  ) +
+  ggplot2::labs(y = expression(Area~(10^3~km^2)))
 
 dev.off()
 
