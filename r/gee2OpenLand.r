@@ -183,7 +183,9 @@ png(file.path(output_dir, "netgrossplot.png"),
 par(mar = c(0, 0, 0, 0))
 
 netgrossplot(
-  dataset = lulc_Multistep, legendtable = tb_legend,
+  # OpenLand 1.0.5 seleciona colunas por posição; longName deslocaria To.
+  dataset = lulc_Multistep,
+  legendtable = select(tb_legend, categoryValue, categoryName, color),
   xlab = "LUC Category", ylab = bquote("Area (" ~ km^2 ~ ")"),
   changesLabel = c(GC = "Gross changes", NG = "Net Gain", NL = "Net Loss"),
   color = c(GC = "gray70", NG = "#006400", NL = "#EE2C2C")
