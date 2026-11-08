@@ -267,3 +267,14 @@ data/inputs/*
 /renv/bootstrap-library/
 /renv/cache/
 !/config/legend_col11.source.json
+
+# Tabelas estaduais para reproduzir a etapa R sem rasters ou GEE.
+!/outputs/ma-col11-5anos-v1/
+/outputs/ma-col11-5anos-v1/*
+!/outputs/ma-col11-5anos-v1/tables/
+/outputs/ma-col11-5anos-v1/tables/*
+!/outputs/ma-col11-5anos-v1/tables/multiStep_df_area.csv
+!/outputs/ma-col11-5anos-v1/tables/multistep_contingency_results.csv
+!/outputs/ma-col11-5anos-v1/tables/oneStep_contingency_results.csv
+!/outputs/ma-col11-5anos-v1/tables/tb_legend.csv
+!/outputs/ma-col11-5anos-v1/tables/coverage_diagnostics.csv

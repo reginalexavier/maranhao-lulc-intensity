@@ -75,7 +75,7 @@ pode ser repetido com a mesma configuração/código; não há checkpoint por ja
 | `multiStep_df_area.csv`             | `class,area_km2,band_name,QtPixel`                  |
 | `multistep_contingency_results.csv` | `from,to,area_km2,yearFrom,yearTo,interval,QtPixel` |
 | `oneStep_contingency_results.csv`   | Mesmo esquema das contingências                     |
-| `tb_legend.csv`                     | `categoryValue,categoryName,longName,color`                  |
+| `tb_legend.csv`                     | `categoryValue,categoryName,longName,color`         |
 | `coverage_diagnostics.csv`          | `year,reason,QtPixel,area_km2`                      |
 
 Os nomes longos vêm de `target_long_name` no crosswalk; `categoryName`
@@ -97,7 +97,7 @@ anuais. Não some todas as linhas de diagnóstico como se fossem classes.
 
 ## R e OpenLand
 
-Execute `Rscript r/setup.R` na raiz para restaurar o ambiente descrito em
+Execute `Rscript --vanilla r/setup.R` na raiz para restaurar o ambiente descrito em
 `renv.lock`. A instalação é explícita, usa biblioteca/cache do projeto e pode
 exigir compiladores de sistema para dependências R (inclusive Fortran para
 igraph). Não modifica o ambiente Python. O script de bootstrap é idempotente.
@@ -106,6 +106,28 @@ Abra `r/gee2OpenLand.r` no RStudio ou VS Code e execute suas seções em ordem.
 Use a raiz do projeto como diretório de trabalho. Ajuste `run_id` na primeira
 seção para apontar uma execução concluída; `category_n` e `category_m` no
 próprio script controlam as categorias de interesse desta análise.
+
+### Reproduzir a etapa R após clonar
+
+Os insumos tabulares da execução `ma-col11-5anos-v1` estão incluídos em
+`outputs/ma-col11-5anos-v1/tables/`: `multiStep_df_area.csv`,
+`multistep_contingency_results.csv`, `oneStep_contingency_results.csv` e
+`tb_legend.csv` são lidos pelo roteiro. `coverage_diagnostics.csv` acompanha
+os insumos para consulta do suporte comum, mas não é lido pelo R.
+
+Para essa etapa, não é necessário baixar mapas, autenticar no GEE, instalar
+o pacote Python ou executar a CLI. É necessário ter R, restaurar os pacotes
+com `Rscript --vanilla r/setup.R`, reiniciar a sessão R na raiz do clone e
+executar as seções de `r/gee2OpenLand.r`, mantendo o `run_id` padrão.
+Chromium/Chrome é necessário para a captura PNG dos Sankeys. A opção
+`options(browser = "xdg-open")` no roteiro é específica de Linux; em outros
+sistemas, remova essa linha para usar o navegador padrão da sessão R.
+
+As tabelas históricas de `data/output/tables/` pertencem à execução antiga
+e não substituem esses insumos. Rasters, cache, manifesto operacional e
+figuras geradas continuam ignorados. O conjunto tabular permite reproduzir
+a etapa R; a verificação completa da cadeia de mapas pela CLI requer os
+demais produtos locais da execução.
 
 O roteiro é linear, seguindo os passos da vignette do OpenLand:
 
