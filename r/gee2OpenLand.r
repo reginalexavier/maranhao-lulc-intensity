@@ -82,96 +82,134 @@ names(intensity)
 
 # 5. Gráficos da análise de intensidade ----
 # Ajuste cada chamada e reexecute somente o gráfico de interesse.
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-# Nível de intervalo
-p_interval <- plot(intensity$interval_lvl,
+# Nível de intervalo -----
+ratio <- 1.5 # ajustando o tamanho do gráfico
+png(file.path(output_dir, "intervalplot.png"),
+    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
+    res = 400)
+par(mar = c(0, 0, 0, 0))
+
+plot(intensity$interval_lvl,
      labels = c(leftlabel = "Interval Change Area (%)",
                 rightlabel = "Annual Change Area (%)"),
      marginplot = c(-8, 0), labs = c("Changes", "Uniform Rate"),
-     leg_curv = c(x = 1/10, y = 3/10))
-print(p_interval)
+     leg_curv = c(x = 0.5/10, y = 2/10))
 
-# Nível de categoria: ganhos
-p_category_gain <- plot(intensity$category_lvlGain,
+dev.off()
+
+# Nível de categoria: ganhos -----
+ratio <- 1.5 # ajustando o tamanho do gráfico
+png(file.path(output_dir, "category_gainplot.png"),
+    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
+    res = 400)
+par(mar = c(0, 0, 0, 0))
+
+plot(intensity$category_lvlGain,
      labels = c(leftlabel = bquote("Gain Area (" ~ km^2 ~ ")"),
                 rightlabel = "Intensity Gain (%)"),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
-     leg_curv = c(x = 5/10, y = 5/10))
-print(p_category_gain)
+     leg_curv = c(x = 10/10, y = 5/10))
 
-# Nível de categoria: perdas
-p_category_loss <- plot(intensity$category_lvlLoss,
+dev.off()
+
+# Nível de categoria: perdas -----
+ratio <- 1.5 # ajustando o tamanho do gráfico
+png(file.path(output_dir, "category_lossplot.png"),
+    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
+    res = 400)
+par(mar = c(0, 0, 0, 0))
+
+plot(intensity$category_lvlLoss,
      labels = c(leftlabel = bquote("Loss Area (" ~ km^2 ~ ")"),
                 rightlabel = "Loss Intensity (%)"),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
      leg_curv = c(x = 5/10, y = 5/10))
-print(p_category_loss)
 
-# Nível de transição: ganhos da categoria n
-p_transition_gain <- plot(intensity$transition_lvlGain_n,
+dev.off()
+
+# Nível de transição: ganhos da categoria n -------
+ratio <- 1.5 # ajustando o tamanho do gráfico
+png(file.path(output_dir, "transition_gainplot.png"),
+    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
+    res = 400)
+par(mar = c(0, 0, 0, 0))
+
+plot(intensity$transition_lvlGain_n,
      labels = c(leftlabel = bquote("Gain of" ~ .(category_n) ~ "(" ~ km^2 ~ ")"),
                 rightlabel = paste("Intensity Gain of", category_n, "(%)")),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
-     leg_curv = c(x = 1/10, y = 1/10))
-print(p_transition_gain)
+     leg_curv = c(x = 1/10, y = 3/10))
 
-# Nível de transição: perdas da categoria m
-p_transition_loss <- plot(intensity$transition_lvlLoss_m,
+dev.off()
+
+# Nível de transição: perdas da categoria m ------
+ratio <- 1.5 # ajustando o tamanho do gráfico
+png(file.path(output_dir, "transition_lossplot.png"),
+    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
+    res = 400)
+par(mar = c(0, 0, 0, 0))
+
+plot(intensity$transition_lvlLoss_m,
      labels = c(leftlabel = bquote("Loss of" ~ .(category_m) ~ "(" ~ km^2 ~ ")"),
                 rightlabel = paste("Intensity Loss of", category_m, "(%)")),
      marginplot = c(.3, .3), labs = c("Categories", "Uniform Rate"),
-     leg_curv = c(x = 1/10, y = 5/10))
-print(p_transition_loss)
+     leg_curv = c(x = 25/10, y = 20/10))
+
+dev.off()
 
 # 6. Outras visualizações ----
-p_evolution <- barplotLand(
+# evolution plot ----
+ratio <- 1.5 # ajustando o tamanho do gráfico
+png(file.path(output_dir, "evolution.png"),
+    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
+    res = 400)
+par(mar = c(0, 0, 0, 0))
+
+barplotLand(
   dataset = lulc_Multistep, legendtable = tb_legend,
   xlab = "Year", ylab = bquote("Area (" ~ km^2 ~ ")"), area_km2 = TRUE
 )
-print(p_evolution)
 
-p_netgross <- netgrossplot(
+dev.off()
+
+
+# netgrossplot ---
+ratio <- 1.5 # ajustando o tamanho do gráfico
+png(file.path(output_dir, "netgrossplot.png"),
+    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
+    res = 400)
+par(mar = c(0, 0, 0, 0))
+
+netgrossplot(
   dataset = lulc_Multistep, legendtable = tb_legend,
   xlab = "LUC Category", ylab = bquote("Area (" ~ km^2 ~ ")"),
   changesLabel = c(GC = "Gross changes", NG = "Net Gain", NL = "Net Loss"),
   color = c(GC = "gray70", NG = "#006400", NL = "#EE2C2C")
 )
-print(p_netgross)
 
-p_chord <- chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
-print(p_chord)
+dev.off()
+
+# chordDiagramLand -----------------
+ratio <- 1.5 # ajustando o tamanho do gráfico
+png(file.path(output_dir, "chordDiagram.png"),
+    width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 12,
+    res = 400)
+par(mar = c(0, 0, 0, 0))
+
+chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
+
+dev.off()
 
 # Exiba estes objetos no Viewer do RStudio/VS Code.
 # Em um terminal R sem Viewer, se getOption("browser") retornar "", execute:
 # options(browser = "xdg-open")  # Linux: abre no navegador padrão do sistema.
+options(browser = "xdg-open")
 sankey_onestep <- sankeyLand(dataset = lulc_Onestep, legendtable = tb_legend)
 sankey_onestep
 sankey_multistep <- sankeyLand(dataset = lulc_Multistep, legendtable = tb_legend)
 sankey_multistep
-
-# 7. Salvar as figuras escolhidas e a sessão ----
-# Execute após conferir os gráficos. Reexecutar substitui as figuras da mesma execução.
-dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-
-ggplot2::ggsave(file.path(output_dir, "intervalplot.png"), plot = p_interval,
-                width = 10, height = 8, dpi = 300)
-ggplot2::ggsave(file.path(output_dir, "category_gainplot.png"), plot = p_category_gain,
-                width = 10, height = 8, dpi = 300)
-ggplot2::ggsave(file.path(output_dir, "category_lossplot.png"), plot = p_category_loss,
-                width = 10, height = 8, dpi = 300)
-ggplot2::ggsave(file.path(output_dir, "transition_gainplot.png"), plot = p_transition_gain,
-                width = 10, height = 8, dpi = 300)
-ggplot2::ggsave(file.path(output_dir, "transition_lossplot.png"), plot = p_transition_loss,
-                width = 10, height = 8, dpi = 300)
-
-ggplot2::ggsave(file.path(output_dir, "evolution.png"), plot = p_evolution,
-                width = 10, height = 8, dpi = 300)
-ggplot2::ggsave(file.path(output_dir, "netgrossplot.png"), plot = p_netgross,
-                width = 8, height = 10, dpi = 300)
-
-png(file.path(output_dir, "chordDiagram.png"), width = 2000, height = 1600, res = 300)
-chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
-dev.off()
 
 # Sankeys: preserve o HTML interativo e capture o PNG com Chromium/Chrome.
 # vwidth/vheight ajustam o layout; zoom aumenta a resolução da captura.
