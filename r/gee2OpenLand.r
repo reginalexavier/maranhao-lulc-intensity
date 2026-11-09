@@ -254,5 +254,13 @@ webshot2::webshot(
   file = file.path(output_dir, "sankey_multistep.png"),
   vwidth = 1600, vheight = 900, zoom = 2, delay = 1
 )
+
+# exportar os dados de intensidade para CSV ----
+write.csv(intensity$interval_lvl@intervalData, file.path(output_dir, "intensity_interval.csv"), row.names = FALSE)
+write.csv(intensity$category_lvlGain@categoryData, file.path(output_dir, "intensity_category_gain.csv"), row.names = FALSE)
+write.csv(intensity$category_lvlLoss@categoryData, file.path(output_dir, "intensity_category_loss.csv"), row.names = FALSE)
+write.csv(intensity$transition_lvlGain_n@transitionData, file.path(output_dir, "intensity_transition_gain.csv"), row.names = FALSE)
+write.csv(intensity$transition_lvlLoss_m@transitionData, file.path(output_dir, "intensity_transition_loss.csv"), row.names = FALSE)
+
 # Salvar informações da sessão para reprodutibilidade
 writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt"))
