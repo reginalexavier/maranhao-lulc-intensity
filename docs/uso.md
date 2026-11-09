@@ -147,8 +147,12 @@ A seção final salva `evolution.png`, `netgrossplot.png`, `chordDiagram.png`,
 `sankey_onestep.html/.png`, `sankey_multistep.html/.png` e `sessionInfo.txt`
 em `outputs/ID/intensity/`. Os HTMLs usam pastas auxiliares `_files`, que
 devem acompanhá-los para abrir os gráficos interativos em outro local.
-Para as capturas, é necessário Chromium/Chrome instalado; `webshot2` faz
-parte do ambiente restaurado por `Rscript r/setup.R`.
+Para as capturas, é necessário um navegador Chromium/Chrome instalado; no
+Windows, o roteiro também procura o Microsoft Edge quando não encontra Chrome.
+Para indicar outro executável, execute no R, antes das capturas:
+`Sys.setenv(CHROMOTE_CHROME = "C:/caminho/para/navegador.exe")`.
+Uma configuração explícita dessa variável tem prioridade sobre a busca automática.
+O pacote `webshot2` faz parte do ambiente restaurado por `Rscript r/setup.R`.
 Nos Sankeys, `vwidth`/`vheight` controlam o layout e `zoom` a resolução da captura.
 É possível editar dimensões,
 resolução, nomes ou acrescentar exportações para os gráficos de intensidade.

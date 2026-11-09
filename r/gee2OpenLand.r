@@ -215,7 +215,7 @@ dev.off()
 # Exiba estes objetos no Viewer do RStudio/VS Code.
 # Em um terminal R sem Viewer, se getOption("browser") retornar "", execute:
 # options(browser = "xdg-open")  # Linux: abre no navegador padrão do sistema.
-options(browser = "xdg-open")
+
 sankey_onestep <- sankeyLand(dataset = lulc_Onestep, legendtable = tb_legend)
 sankey_onestep
 sankey_multistep <- sankeyLand(dataset = lulc_Multistep, legendtable = tb_legend)
@@ -223,6 +223,22 @@ sankey_multistep
 
 # Sankeys: preserve o HTML interativo e capture o PNG com Chromium/Chrome.
 # vwidth/vheight ajustam o layout; zoom aumenta a resolução da captura.
+# No Windows, use o Edge instalado se o Chrome não estiver disponível.
+# Um CHROMOTE_CHROME definido pelo usuário sempre tem prioridade.
+if (.Platform$OS.type == "windows" &&
+    !nzchar(Sys.getenv("CHROMOTE_CHROME")) &&
+    is.null(suppressWarnings(chromote::find_chrome()))) {
+  edge_paths <- file.path(
+    Sys.getenv(c("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")),
+    "Microsoft", "Edge", "Application", "msedge.exe"
+  )
+  edge_paths <- edge_paths[file.exists(edge_paths)]
+  if (length(edge_paths) > 0L) {
+    Sys.setenv(CHROMOTE_CHROME = edge_paths[[1L]])
+  } else {
+    stop("Navegador não encontrado. Defina CHROMOTE_CHROME com o caminho de Chrome/Chromium/Edge.")
+  }
+}
 html_onestep <- file.path(output_dir, "sankey_onestep.html")
 htmlwidgets::saveWidget(sankey_onestep, file = html_onestep, selfcontained = FALSE)
 webshot2::webshot(
