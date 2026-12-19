@@ -1,0 +1,155 @@
+{
+  "publication_doi": "10.3390/earth7060210",
+  "run_id": "ma-col11-5anos-v1",
+  "record_description": "Archival record of the completed raster analysis; paths in inventory are relative to this directory.",
+  "completed_at": "2026-11-01T22:16:31.776713+00:00",
+  "environment": {
+    "versions": {
+      "python": "3.11.16",
+      "floresta-plantada-maranhao": "0.2.0",
+      "numpy": "2.3.0",
+      "rasterio": "1.4.4",
+      "pyproj": "3.7.1",
+      "geopandas": "1.1.0",
+      "geedim": "2.0.1"
+    },
+    "git_commit": "bd7ddec3877887c678bbd16eab25b34f22d1bd68",
+    "git_dirty": false,
+    "source_hash": "2b7c674e00c2bce23d48e21f75116fd9a013d7d422c1c94ef36d66653ca26e3b"
+  },
+  "source": {
+    "collection": "11",
+    "version": "v3",
+    "asset_id": "projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3",
+    "band_template": "classification_{year}"
+  },
+  "acquisition": {
+    "start": 1993,
+    "end": 2023,
+    "max_requests": 8,
+    "max_tile_size_mb": 8,
+    "attempts": 3,
+    "retry_delay_seconds": 5
+  },
+  "analysis": {
+    "selected_years": [
+      1993,
+      1998,
+      2003,
+      2008,
+      2013,
+      2018,
+      2023
+    ],
+    "category_n": "FP",
+    "category_m": "FF",
+    "mask_policy": "common_selected_years",
+    "area_method": "WGS84 four-corner cells; km²",
+    "area_tolerance": {
+      "atol_km2": 1e-06,
+      "rtol": 1e-10
+    },
+    "crosswalk_sha256": "24d0eea10b972b3cbc8c8df4be4acb000537c57ad760620bd9de3d1cfbe85241",
+    "crosswalk_path_at_processing_commit": "config/crosswalk_col11.csv"
+  },
+  "roi": {
+    "source": "IBGE 2025, MA_UF_2025",
+    "path": "data/inputs/maranhao.gpkg",
+    "layer": "maranhao",
+    "sha256": "675f872403bca46b1a2e4f9daf08aa1fdfdf290b53fc51399c81018d51b7afc0",
+    "source_crs": "EPSG:4674",
+    "crs": "EPSG:4326",
+    "all_touched": false
+  },
+  "grid": {
+    "crs": "EPSG:4326",
+    "transform": [
+      0.00026949458523585647,
+      0.0,
+      -48.75534339335974,
+      0.0,
+      -0.00026949458523585647,
+      -1.0491424203231894
+    ],
+    "width": 25824,
+    "height": 34185
+  },
+  "summary": {
+    "years": [
+      1993,
+      1998,
+      2003,
+      2008,
+      2013,
+      2018,
+      2023
+    ],
+    "classes": 8,
+    "multistep_pairs": 6,
+    "onestep_pair": [
+      1993,
+      2023
+    ],
+    "QtPixel": 370357125,
+    "area_km2": 329648.47418969247
+  },
+  "raw_selected_years": {
+    "1993": {
+      "sha256": "df0e4782d7196a7c6f5a61afe73b48bc73e7cf5b6da74f843854d5be0eec08d8",
+      "bytes": 85493951
+    },
+    "1998": {
+      "sha256": "fafbf430ae25caf0c8adce11ec82c31b5b94917ec7fa5fb5cb5c93ed71cdb410",
+      "bytes": 89248019
+    },
+    "2003": {
+      "sha256": "7fc80f3702e5a0826e04ca2bb688aa5a5d175110b901ed27eaf25e6bd1f24a9d",
+      "bytes": 92975674
+    },
+    "2008": {
+      "sha256": "819634faf69ebc8cb0770cc09b1ab646e536c46ae00a04ccbf44abb9172a0550",
+      "bytes": 96501059
+    },
+    "2013": {
+      "sha256": "5fc3f63a1c5d6e4ff8563c0f169dc880f168f7371b5104bcfe522f5c2d3899ed",
+      "bytes": 100116572
+    },
+    "2018": {
+      "sha256": "9fff997b45151df7c65227139ced6f8a6d19fc9734f968bc1338ed4a3aee2528",
+      "bytes": 106150107
+    },
+    "2023": {
+      "sha256": "5fb2a0b6924818f2409f563736f36946ea87394a13bc855502acb911027e251f",
+      "bytes": 112245279
+    }
+  },
+  "inventory": {
+    "tables/coverage_diagnostics.csv": {
+      "sha256": "8005e23a5a626f56f61998a2a8b7a2b53c3df8706795b250c9ecbfeeaff1b4af",
+      "bytes": 2416
+    },
+    "tables/multiStep_df_area.csv": {
+      "sha256": "0b70a596404b5a1f037d204ff4172b5d8a08523077128f76fd5f990ea3c02e28",
+      "bytes": 2827
+    },
+    "tables/multistep_contingency_results.csv": {
+      "sha256": "f82abd7a846b2d87dd61038ae8bb1d466d5ec8633efc6e4dd0a5f7c370dc9df3",
+      "bytes": 15936
+    },
+    "tables/oneStep_contingency_results.csv": {
+      "sha256": "04b577ca5a1e68bc8e6bcb38dac9e41e62c8796c6acf70ab23c9859f31176d5d",
+      "bytes": 2765
+    },
+    "tables/tb_legend.csv": {
+      "sha256": "9b28d69e1242ad4d65391c76f4da47efd58c525a59ed4a62a33452cca946dc98",
+      "bytes": 155
+    }
+  },
+  "intensity_environment": {
+    "R": "4.6.1",
+    "OpenLand": "1.0.5",
+    "session_info": "intensity/sessionInfo.txt",
+    "script": "r/gee2OpenLand.r"
+  },
+  "legend_note": "The archived legend predates the longName column added at commit 0545aa0. The analytical category mapping is unchanged."
+}

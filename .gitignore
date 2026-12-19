@@ -274,3 +274,5 @@ data/inputs/*
 !/outputs/ma-col11-5anos-v1/tables/
 /outputs/ma-col11-5anos-v1/tables/*
 !/outputs/ma-col11-5anos-v1/tables/*.csv
+!/outputs/ma-col11-5anos-v1/provenance.json
+/outputs/ma-col11-5anos-v1/intensity/*.csv
