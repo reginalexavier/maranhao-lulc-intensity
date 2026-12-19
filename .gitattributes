@@ -1,0 +1,3 @@
+# Historical notebooks and generated intensity analysis outputs.
+python/notebook/*.ipynb linguist-detectable=false
+outputs/**/intensity/** linguist-generated=true
