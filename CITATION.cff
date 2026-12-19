@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "Please cite the associated article when using this workflow or its results."
+title: "Land-use and land-cover change and forest plantation expansion in Maranhão, Brazil (1993–2023)"
+type: software
+authors:
+  - family-names: Exavier
+    given-names: Réginal
+license: MIT
+preferred-citation:
+  type: article
+  title: "Forest Plantation Expansion and Scenario-Based Estimates of Soil Organic Carbon Change in Maranhão, Brazil"
+  authors:
+    - family-names: Santos
+      given-names: Thiago Cândido dos
+    - family-names: Exavier
+      given-names: Réginal
+    - family-names: Ferreira
+      given-names: Maria Beatriz
+    - family-names: Alvarez
+      given-names: Facundo
+    - family-names: Silva Neto
+      given-names: José Medrado da
+    - family-names: Sousa
+      given-names: Andreza Maciel de
+    - family-names: Silva
+      given-names: Marcos Vinicius da
+    - family-names: Siqueira
+      given-names: Glécio Machado
+    - family-names: Boechat
+      given-names: Cácio Luiz
+    - family-names: Oliveira Júnior
+      given-names: José Francisco de
+    - family-names: Medeiros
+      given-names: Aldair de Souza
+  journal: Earth
+  year: 2026
+  volume: 7
+  issue: 6
+  doi: 10.3390/earth7060210

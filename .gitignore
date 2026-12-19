@@ -247,7 +247,7 @@ rsconnect/
 revisao/*
 tmp/*
 
-# Fluxo estadual; referências históricas em data/output continuam versionadas.
+# Statewide workflow; historical references in data/output are tracked.
 data/inputs/*
 !data/inputs/.gitkeep
 /data/raw/*
@@ -267,12 +267,13 @@ data/inputs/*
 /renv/bootstrap-library/
 /renv/cache/
 !/config/legend_col11.source.json
-# Tabelas estaduais para reproduzir a etapa R sem rasters ou GEE.
+# Archived statewide tables, provenance and visualizations.
 !/outputs/ma-col11-5anos-v1/
 /outputs/ma-col11-5anos-v1/*
 !/outputs/ma-col11-5anos-v1/intensity/
 !/outputs/ma-col11-5anos-v1/tables/
 /outputs/ma-col11-5anos-v1/tables/*
 !/outputs/ma-col11-5anos-v1/tables/*.csv
+/config/estudo.local.toml
 !/outputs/ma-col11-5anos-v1/provenance.json
 /outputs/ma-col11-5anos-v1/intensity/*.csv

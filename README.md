@@ -1,86 +1,100 @@
-# Floresta plantada no Maranhão
+# Land-use and land-cover change and forest plantation expansion in Maranhão, Brazil (1993–2023)
 
-Fluxo reproduzível de uso e cobertura da terra para **todo o Maranhão**:
-GeoPackage estadual → mapas anuais MapBiomas → processamento local → CSVs → R/OpenLand.
+This repository accompanies the land-use and land-cover (LULC) component of Santos et al. (2026). It provides the geospatial workflow used to acquire MapBiomas data, calculate land-cover areas and transition matrices, and perform intensity analysis and visualization with the R package [OpenLand](https://reginalexavier.github.io/OpenLand/).
 
-O padrão é a **Coleção 11 v3, 30 m, 1993–2023**, com aquisição dos 31 anos e
-análise em 1993, 1998, 2003, 2008, 2013, 2018 e 2023. As datas e o intervalo
-são configuráveis. Buffers pertencem à referência histórica e saíram do fluxo ativo.
+**Associated publication**
 
-## Começar
+Santos, T. C. dos, et al. (2026). Forest Plantation Expansion and Scenario-Based Estimates of Soil Organic Carbon Change in Maranhão, Brazil. *Earth*, 7(6), 210. [https://doi.org/10.3390/earth7060210](https://doi.org/10.3390/earth7060210).
 
-Requisitos: Python ≥3.11, [uv](https://docs.astral.sh/uv/), conta/projeto GEE para
-aquisição e R com OpenLand para análise de intensidade.
+The repository supports Sections 2.2, 2.3 and 3.1 of the article. The soil organic carbon sampling and modelling component is covered in the article.
+
+## Study area and data
+
+| Parameter | Published analysis |
+| --- | --- |
+| Spatial extent | Entire state of Maranhão, Brazil (IBGE 2025 boundary) |
+| Land-cover source | MapBiomas Brazil, Collection 11 v3, 30 m |
+| Acquisition period | Annual maps, 1993–2023 (31 years) |
+| Analysis dates | 1993, 1998, 2003, 2008, 2013, 2018 and 2023 |
+| Land-cover categories | Eight aggregated categories |
+| Spatial support | Pixel centres within the state, valid classifications on all seven selected dates |
+| Area | 329,648.47 km² of common valid support, calculated on the WGS84 ellipsoid |
+
+The [methodology](docs/methodology.md) details the classification crosswalk, area calculations, transition matrices and interpretation of intensity analysis. The [study area guide](docs/study-area.md) records the boundary source and conversion.
+
+## Results
+
+The archived run [`ma-col11-5anos-v1`](outputs/ma-col11-5anos-v1/) contains the [five input tables](outputs/ma-col11-5anos-v1/tables/), [visualizations](outputs/ma-col11-5anos-v1/intensity/) and [provenance record](outputs/ma-col11-5anos-v1/provenance.json). The JSON record links the tables to the original raster-processing commit and records their SHA-256 checksums.
+
+![Interval-level intensity analysis of mapped land-cover change in Maranhão, 1993–2023](outputs/ma-col11-5anos-v1/intensity/intervalplot.png)
+
+*Interval-level intensity analysis corresponding to Figure 2 of the article.*
+
+### Correspondence with the publication
+
+The figure files below are the individual outputs used for the analyses represented in the article. The journal layout may combine or resize panels.
+
+| Article | Repository output |
+| --- | --- |
+| Figure 2 – interval-level intensity | [Interval plot](outputs/ma-col11-5anos-v1/intensity/intervalplot.png) |
+| Figure 3 – category-level intensity | [Gains](outputs/ma-col11-5anos-v1/intensity/category_gainplot.png), [losses](outputs/ma-col11-5anos-v1/intensity/category_lossplot.png) |
+| Figure 4 – gross and net change | [Net and gross change plot](outputs/ma-col11-5anos-v1/intensity/netgrossplot.png) |
+| Figure 5 – transition-level intensity | [FP gains](outputs/ma-col11-5anos-v1/intensity/transition_gainplot.png), [FF losses](outputs/ma-col11-5anos-v1/intensity/transition_lossplot.png) |
+| Figure 6 – five-year mapped flows | [Multistep Sankey diagram](outputs/ma-col11-5anos-v1/intensity/sankey_multistep.png) |
+| Tables S1–S6 – consecutive-date matrices | [Multistep contingency table](outputs/ma-col11-5anos-v1/tables/multistep_contingency_results.csv) |
+| Table S7 – 1993–2023 matrix | [Onestep contingency table](outputs/ma-col11-5anos-v1/tables/oneStep_contingency_results.csv) |
+| Table S8 – forest plantation gain summary | Derived from the two contingency tables, following the [methodology](docs/methodology.md#forest-plantation-gains) |
+
+Additional outputs include the [interactive Sankey diagrams](docs/reproduction.md#r-and-openland), class-area series, coverage diagnostics, chord diagram and land-cover evolution plot. The published interval-level uniform annual change rate is 1.71%. Table S8 presents the direct 1993–2023 comparison and the sum of gross gains across the six five-year intervals, each with its own denominator.
+
+## Reproducing the analysis
+
+### Intensity analysis from the archived tables
+
+The quickest route uses the included CSVs and R. The recorded analysis environment is R 4.6.1 with OpenLand 1.0.5. See [session information](outputs/ma-col11-5anos-v1/intensity/sessionInfo.txt).
+
+Restore the R packages from the repository root.
+
+```bash
+Rscript --vanilla r/setup.R
+```
+
+Restart R at the repository root and open [`r/gee2OpenLand.r`](r/gee2OpenLand.r) in RStudio or VS Code. Run the sections in order with the default `run_id`. Before exporting, set `output_dir` to a new directory to preserve the archived figures. The script also includes a section to export the five intensity tables as CSV files. See the [R guide](docs/reproduction.md#r-and-openland) for details and browser requirements for Sankey screenshots.
+
+### Complete geospatial workflow
+
+**Requirements**
+
+Python 3.11 or later, [uv](https://docs.astral.sh/uv/), a Google Earth Engine (GEE) account and project for data acquisition, and R for intensity analysis.
+
+The workflow downloads annual GeoTIFFs from GEE using Geedim, reclassifies selected dates locally, calculates common valid support, areas and contingency tables, and passes the results to R/OpenLand.
 
 ```bash
 uv sync --locked
 uv run floresta --help
 ```
 
-O limite [IBGE 2025 já foi preparado localmente](docs/limite_estadual.md) em
-`data/inputs/maranhao.gpkg`, camada `maranhao`, conforme
-[`config/estudo.toml`](config/estudo.toml). Os dados permanecem fora do Git:
-em outro clone, forneça esse GeoPackage ou converta novamente o Shapefile.
-Confira também seu projeto GEE antes da aquisição.
+Prepare the [IBGE boundary GeoPackage](docs/study-area.md#reproducing-the-boundary-conversion), configure your GEE project and follow the [complete reproduction guide](docs/reproduction.md#complete-geospatial-workflow). Use a fresh run identifier for new analyses.
 
-```bash
-# Verificações locais; não consulta o GEE.
-uv run floresta --config config/estudo.toml audit
+The [exploratory notebooks](notebooks/) provide domain checks and visualization. The transition notebook works directly with the archived tables.
 
-# Autenticação explícita, inspeção da grade e download direto na máquina.
-uv run floresta --config config/estudo.toml gee auth
-uv run floresta --config config/estudo.toml gee plan
-uv run floresta --config config/estudo.toml gee download
+## Repository structure
 
-# Cálculos locais, sem autenticação nem acesso ao GEE.
-uv run floresta --config config/estudo.toml reclassify --run-id ma-col11-5anos-v1
-uv run floresta --config config/estudo.toml analyze --run-id ma-col11-5anos-v1
-uv run floresta --config config/estudo.toml results --run-id ma-col11-5anos-v1 --verify
-```
+| Path | Contents |
+| --- | --- |
+| `src/floresta_plantada/` | Python library and CLI for acquisition, reclassification and transitions |
+| `config/` | Study configuration, original MapBiomas legend and analytical crosswalk |
+| `r/` | R environment setup and interactive OpenLand analysis |
+| `notebooks/` | Domain verification and exploratory visualization |
+| `outputs/ma-col11-5anos-v1/` | Archived statewide results and provenance |
+| `docs/` | Methodology, study area and reproduction guides |
+| `tests/` | Local validation and opt-in Earth Engine smoke test |
+| `python/`, `data/output/` | Historical Collection 9 workflow and reference results |
 
-O download usa Geedim em blocos, diretamente para um GeoTIFF por ano, sem Drive.
-O processo permanece ativo na máquina. Ao repetir o comando, anos concluídos e
-íntegros são reutilizados; um ano interrompido é baixado novamente.
+Raw rasters, the local boundary GeoPackage, processed rasters and operational manifests are kept locally. See [reproduction](docs/reproduction.md) for their preparation and locations.
 
-Os cálculos leem janelas de 512 × 512 pixels. Áreas e contingências usam a
-mesma máscara de observações válidas em **todas as datas selecionadas**, e não
-em todos os 31 anos adquiridos. Código 0, não observado e máscaras não viram
-mudanças reais de cobertura.
+## Citation and license
 
-## Produtos e exploração
+Please cite the [associated article](https://doi.org/10.3390/earth7060210) when using this workflow or its results. Citation metadata is available in [CITATION.cff](CITATION.cff).
 
-Cada execução publica em `outputs/<run-id>/tables/`:
-
-- `multiStep_df_area.csv`: áreas por classe/data e contagens reais de pixels.
-- `multistep_contingency_results.csv`: pares consecutivos das datas selecionadas.
-- `oneStep_contingency_results.csv`: primeira → última data, calculada diretamente.
-- `tb_legend.csv`: categorias, siglas e cores do agrupamento.
-- `coverage_diagnostics.csv`: suporte estadual, exclusões e suporte comum.
-
-Os manifestos identificam fonte, grade, limite, legenda, código e integridade.
-Áreas estão em **km² elipsoidais WGS84**, sem arredondamento analítico.
-
-```bash
-# Preparação explícita do ambiente R.
-Rscript r/setup.R
-
-# Notebooks para conferência, EDA e visualizações.
-uv sync --locked --group exploration
-uv run jupyter lab notebooks/
-```
-
-Para a análise de intensidade, abra `r/gee2OpenLand.r` no RStudio ou VS Code,
-ajuste `run_id` e execute as seções em ordem, com a raiz do projeto como
-diretório de trabalho. Os objetos ficam disponíveis na sessão R; cada gráfico
-pode ser ajustado separadamente. A última seção exporta os PNGs escolhidos e
-registra `sessionInfo()`. Veja o [guia de uso](docs/uso.md#r-e-openland).
-
-## Documentação
-
-- [Uso, caminhos, retomada, produtos e desenvolvimento](docs/uso.md).
-- [Métodos, classes, ausências e limites de interpretação](docs/metodologia.md).
-
-Os notebooks em `python/notebook/`, `python/gee_utils.py`, as saídas em
-`data/output/` e os registros históricos foram preservados. A implementação
-nova não constitui uma reanálise estadual concluída nem validação independente
-das transições.
+The repository code and documentation are distributed under the [MIT License](LICENSE). The underlying land-cover maps are provided by [MapBiomas Brazil](https://brasil.mapbiomas.org/) and the administrative boundary by [IBGE](https://www.ibge.gov.br/). Cite these original data providers and the [OpenLand package](https://reginalexavier.github.io/OpenLand/) when appropriate.
