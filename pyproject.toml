@@ -1,10 +1,10 @@
 [project]
 name = "floresta-plantada-maranhao"
 version = "0.2.0"
-description = "MapBiomas estadual: aquisição GEE, áreas e transições locais para OpenLand."
+description = "MapBiomas land-cover acquisition, local transition matrices and OpenLand intensity analysis for Maranhão."
 readme = "README.md"
 authors = [
-    { name = "Réginal", email = "reginalexavier@rocketmail.com" }
+    { name = "Réginal Exavier", email = "reginalexavier@rocketmail.com" }
 ]
 requires-python = ">=3.11"
 dependencies = [
@@ -50,6 +50,6 @@ select = ["E", "F", "I", "B", "UP"]
 testpaths = ["tests"]
 addopts = "-ra"
 markers = [
-    "remote: teste explícito que acessa GEE e baixa pixels",
-    "local: auditoria opcional dos materiais históricos fora do Git",
+    "remote: opt-in test that accesses GEE and downloads pixels",
+    "local: optional audit of historical materials outside Git",
 ]

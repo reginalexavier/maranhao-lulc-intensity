@@ -1,4 +1,4 @@
-# Instalação explícita, local ao projeto; nunca executada ao importar Python.
+# Explicit setup of the project-local R environment.
 root <- normalizePath(".", mustWork = TRUE)
 if (!file.exists(file.path(root, "pyproject.toml"))) stop("Execute na raiz do repositório")
 local_library <- file.path(root, "renv", "bootstrap-library")
@@ -9,8 +9,8 @@ if (!requireNamespace("renv", quietly = TRUE)) {
 }
 Sys.setenv(RENV_PATHS_ROOT = file.path(root, "renv", "cache"))
 if (file.exists("renv.lock")) {
-  # --vanilla não ativa o projeto: o destino precisa ser explícito para não
-  # conferir/restaurar a biblioteca de bootstrap e os pacotes pessoais.
+  # --vanilla bypasses project activation; specify the project library
+  # explicitly to restore packages in the correct location.
   project_library <- renv::paths$library(project = root)
   renv::restore(project = root, library = project_library, prompt = FALSE)
   renv::activate(project = root)

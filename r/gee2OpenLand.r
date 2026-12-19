@@ -1,25 +1,25 @@
-# Análise interativa: execute as seções na ordem, a partir da raiz do projeto.
-# Referência: https://reginalexavier.github.io/OpenLand/articles/openland_vignette.html
-# Os CSVs já foram conferidos pelo processamento Python.
+# Interactive analysis: run sections in order from the repository root.
+# Reference: https://reginalexavier.github.io/OpenLand/articles/openland_vignette.html
+# The input CSVs have been checked by the Python workflow.
 
-# 1. Configuração ----
+# 1. Configuration ----
 library(OpenLand)
 library(dplyr)
 
-run_id <- "ma-col11-5anos-v1"  # Altere para a execução que deseja analisar.
+run_id <- "ma-col11-5anos-v1"  # Set the run to be analysed.
 input_dir <- file.path("outputs", run_id, "tables")
 output_dir <- file.path("outputs", run_id, "intensity")
-category_n <- "FP"  # Categoria de interesse para ganhos.
-category_m <- "FF"  # Categoria de interesse para perdas.
+category_n <- "FP"  # Category of interest for gains.
+category_m <- "FF"  # Category of interest for losses.
 
-# 2. Carregar os CSVs e a legenda ----
+# 2. Load CSVs and the legend ----
 areas <- read.csv(file.path(input_dir, "multiStep_df_area.csv"))
 multistep <- read.csv(file.path(input_dir, "multistep_contingency_results.csv"))
 onestep <- read.csv(file.path(input_dir, "oneStep_contingency_results.csv"))
 tb_legend <- read.csv(file.path(input_dir, "tb_legend.csv"))
 tb_legend$categoryName <- factor(tb_legend$categoryName, levels = tb_legend$categoryName)
 
-# Compatibilidade com execuções anteriores, sem modificar os CSVs publicados.
+# Supply long category names for archived legends in memory.
 if (!"longName" %in% names(tb_legend)) {
   crosswalk <- read.csv("config/crosswalk_col11.csv")
   legend_names <- unique(crosswalk[crosswalk$treatment == "include",
@@ -35,14 +35,14 @@ if (!"longName" %in% names(tb_legend)) {
   tb_legend$longName <- legend_names$target_long_name[legend_index]
 }
 
-# 3. Montar o dataset no formato do OpenLand ----
-# QtPixel vem dos CSVs: são as contagens reais, sem substituir por NA.
+# 3. Build the OpenLand dataset ----
+# QtPixel retains the actual counts from the CSVs.
 lulc_Multistep <- multistep |>
   mutate(Period = paste(yearFrom, yearTo, sep = "-")) |>
   select(Period, From = from, To = to, km2 = area_km2,
          QtPixel, Interval = interval, yearFrom, yearTo)
 
-# checar se a soma de km2 e QtPixel bate com a área total do período
+# Check whether area and pixel counts sum to the period totals.
 # 329648.5 km2
 lulc_Multistep |>
   group_by(Period) |>
@@ -53,7 +53,7 @@ lulc_Onestep <- onestep |>
   select(Period, From = from, To = to, km2 = area_km2,
          QtPixel, Interval = interval, yearFrom, yearTo)
 
-# checar se a soma de km2 e QtPixel bate com a área total do período
+# Check whether area and pixel counts sum to the period totals.
 # 329648.5 km2
 lulc_Onestep |>
   group_by(Period) |>
@@ -73,19 +73,19 @@ lulc_dataset <- list(
   totalInterval = totalInterval
 )
 
-# 4. Análise de intensidade ----
+# 4. Intensity analysis ----
 intensity <- intensityAnalysis(
   dataset = lulc_dataset, category_n = category_n, category_m = category_m,
   area_km2 = TRUE
 )
 names(intensity)
 
-# 5. Gráficos da análise de intensidade ----
-# Ajuste cada chamada e reexecute somente o gráfico de interesse.
+# 5. Intensity analysis plots ----
+# Adjust and rerun individual plot calls as needed.
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-# Nível de intervalo -----
-ratio <- 1.5 # ajustando o tamanho do gráfico
+# Interval level -----
+ratio <- 1.5 # adjust plot size
 png(file.path(output_dir, "intervalplot.png"),
     width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
     res = 400)
@@ -99,8 +99,8 @@ plot(intensity$interval_lvl,
 
 dev.off()
 
-# Nível de categoria: ganhos -----
-ratio <- 1.5 # ajustando o tamanho do gráfico
+# Category level: gains -----
+ratio <- 1.5 # adjust plot size
 png(file.path(output_dir, "category_gainplot.png"),
     width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
     res = 400)
@@ -114,8 +114,8 @@ plot(intensity$category_lvlGain,
 
 dev.off()
 
-# Nível de categoria: perdas -----
-ratio <- 1.5 # ajustando o tamanho do gráfico
+# Category level: losses -----
+ratio <- 1.5 # adjust plot size
 png(file.path(output_dir, "category_lossplot.png"),
     width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
     res = 400)
@@ -129,8 +129,8 @@ plot(intensity$category_lvlLoss,
 
 dev.off()
 
-# Nível de transição: ganhos da categoria n -------
-ratio <- 1.5 # ajustando o tamanho do gráfico
+# Transition level: gains of category n -------
+ratio <- 1.5 # adjust plot size
 png(file.path(output_dir, "transition_gainplot.png"),
     width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
     res = 400)
@@ -144,8 +144,8 @@ plot(intensity$transition_lvlGain_n,
 
 dev.off()
 
-# Nível de transição: perdas da categoria m ------
-ratio <- 1.5 # ajustando o tamanho do gráfico
+# Transition level: losses of category m ------
+ratio <- 1.5 # adjust plot size
 png(file.path(output_dir, "transition_lossplot.png"),
     width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
     res = 400)
@@ -159,9 +159,9 @@ plot(intensity$transition_lvlLoss_m,
 
 dev.off()
 
-# 6. Outras visualizações ----
+# 6. Additional visualizations ----
 # evolution plot ----
-ratio <- 1.5 # ajustando o tamanho do gráfico
+ratio <- 1.5 # adjust plot size
 png(file.path(output_dir, "evolution.png"),
     width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
     res = 400)
@@ -180,14 +180,14 @@ dev.off()
 
 
 # netgrossplot ---
-ratio <- 1.5 # ajustando o tamanho do gráfico
+ratio <- 1.5 # adjust plot size
 png(file.path(output_dir, "netgrossplot.png"),
     width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 25,
     res = 400)
 par(mar = c(0, 0, 0, 0))
 
 netgrossplot(
-  # OpenLand 1.0.5 seleciona colunas por posição; longName deslocaria To.
+  # OpenLand 1.0.5 selects columns by position; longName would shift To.
   dataset = lulc_Multistep,
   legendtable = select(tb_legend, categoryValue, categoryName, color),
   xlab = "LUC Category", ylab = bquote("Area (" ~ km^2 ~ ")"),
@@ -202,7 +202,7 @@ netgrossplot(
 dev.off()
 
 # chordDiagramLand -----------------
-ratio <- 1.5 # ajustando o tamanho do gráfico
+ratio <- 1.5 # adjust plot size
 png(file.path(output_dir, "chordDiagram.png"),
     width = (2000 * ratio), height = (1600 * ratio), units = "px", pointsize = 12,
     res = 400)
@@ -212,19 +212,19 @@ chordDiagramLand(dataset = lulc_Onestep, legendtable = tb_legend)
 
 dev.off()
 
-# Exiba estes objetos no Viewer do RStudio/VS Code.
-# Em um terminal R sem Viewer, se getOption("browser") retornar "", execute:
-# options(browser = "xdg-open")  # Linux: abre no navegador padrão do sistema.
+# Display these objects in the RStudio/VS Code Viewer.
+# In an R terminal without a Viewer, if getOption("browser") returns "", run:
+# options(browser = "xdg-open")  # Linux: open in the default system browser.
 
 sankey_onestep <- sankeyLand(dataset = lulc_Onestep, legendtable = tb_legend)
 sankey_onestep
 sankey_multistep <- sankeyLand(dataset = lulc_Multistep, legendtable = tb_legend)
 sankey_multistep
 
-# Sankeys: preserve o HTML interativo e capture o PNG com Chromium/Chrome.
-# vwidth/vheight ajustam o layout; zoom aumenta a resolução da captura.
-# No Windows, use o Edge instalado se o Chrome não estiver disponível.
-# Um CHROMOTE_CHROME definido pelo usuário sempre tem prioridade.
+# Sankey diagrams: retain interactive HTML and capture PNGs using Chromium/Chrome.
+# vwidth/vheight control layout; zoom controls screenshot resolution.
+# On Windows, use the installed Edge browser if Chrome is unavailable.
+# An explicit CHROMOTE_CHROME setting takes priority.
 if (.Platform$OS.type == "windows" &&
     !nzchar(Sys.getenv("CHROMOTE_CHROME")) &&
     is.null(suppressWarnings(chromote::find_chrome()))) {
@@ -255,12 +255,12 @@ webshot2::webshot(
   vwidth = 1600, vheight = 900, zoom = 2, delay = 1
 )
 
-# exportar os dados de intensidade para CSV ----
+# Export intensity data to CSV ----
 write.csv(intensity$interval_lvl@intervalData, file.path(output_dir, "intensity_interval.csv"), row.names = FALSE)
 write.csv(intensity$category_lvlGain@categoryData, file.path(output_dir, "intensity_category_gain.csv"), row.names = FALSE)
 write.csv(intensity$category_lvlLoss@categoryData, file.path(output_dir, "intensity_category_loss.csv"), row.names = FALSE)
 write.csv(intensity$transition_lvlGain_n@transitionData, file.path(output_dir, "intensity_transition_gain.csv"), row.names = FALSE)
 write.csv(intensity$transition_lvlLoss_m@transitionData, file.path(output_dir, "intensity_transition_loss.csv"), row.names = FALSE)
 
-# Salvar informações da sessão para reprodutibilidade
+# Save session information for reproducibility
 writeLines(capture.output(sessionInfo()), file.path(output_dir, "sessionInfo.txt"))

@@ -3,6 +3,6 @@
   "url": "https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/08/legend_code_mapbiomas_brazil_collection_11.csv",
   "sha256": "603239c5de7cca95799c788ab553a73ec3fc16477f681f63bb5af191d2f54dbe",
   "collection": "11",
-  "product": "Cobertura 30m",
-  "crosswalk_note": "0 e 27 são regras explícitas de ausência; não são entradas da legenda oficial de 33 classes."
+  "product": "30 m land cover",
+  "crosswalk_note": "Codes 0 and 27 are explicit missing-observation rules in addition to the 33 official legend classes."
 }

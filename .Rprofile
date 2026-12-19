@@ -1,4 +1,4 @@
-# Ativa os pacotes do projeto ao iniciar o R nesta pasta.
+# Activate project packages when starting R in this directory.
 Sys.setenv(RENV_PATHS_ROOT = file.path(getwd(), "renv", "cache"))
 
 if (file.exists("renv/activate.R")) {
